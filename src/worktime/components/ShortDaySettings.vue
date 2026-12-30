@@ -9,7 +9,6 @@ const {
   단축여부, 단축항목, 단축가능날짜, 남은선택날짜, 단축추가, 단축수정, 단축삭제,
 } = useShortDay()
 
-const 출근선택지 = Object.entries(단축인정분).map(([시, 분]) => ({ 시: Number(시), 이름: `${시}시 출근 · ${분 / 60}시간 인정` }))
 /** 이 줄에서 고를 수 있는 날짜: 아직 안 고른 날 + 지금 고른 날 */
 const 날짜선택지 = (항목) => [...new Set([...남은선택날짜.value, 항목.날짜])].sort()
 </script>
@@ -30,21 +29,22 @@ const 날짜선택지 = (항목) => [...new Set([...남은선택날짜.value, �
       >
         <option v-for="날짜 in 날짜선택지(항목)" :key="날짜" :value="날짜">{{ 날짜요일표시(날짜) }}</option>
       </select>
-      <!-- 반차·반반차와 함께면 출근 시각과 무관하게 인정 시간이 같아 고를 필요가 없다 -->
-      <select
-        v-if="!항목.반차"
-        :value="항목.출근시"
-        class="select-field"
-        :aria-label="`${날짜요일표시(항목.날짜)} 출근 시각`"
-        @change="단축수정(i, { 출근시: Number($event.target.value) })"
-      >
-        <option v-for="선택 in 출근선택지" :key="선택.시" :value="선택.시">{{ 선택.이름 }}</option>
-      </select>
-      <CheckBox :model-value="항목.반차" :크기="16" @update:model-value="단축수정(i, { 반차: $event })">반차·반반차 사용</CheckBox>
+      <CheckBox :model-value="항목.미출근" :크기="16" @update:model-value="단축수정(i, { 미출근: $event })">미출근 (반차·반반차)</CheckBox>
+      <label v-if="!항목.미출근" class="short-time">
+        출근
+        <input type="time" class="select-field" :value="항목.출근시각" @change="단축수정(i, { 출근시각: $event.target.value })" />
+      </label>
+      <!-- 18시를 넘겨 퇴근할 때만 결과가 달라지므로 당일에만 보여 준다 -->
+      <label v-if="!항목.미출근 && 항목.오늘" class="short-time">
+        퇴근
+        <input type="time" class="select-field" :value="항목.퇴근시각" @change="단축수정(i, { 퇴근시각: $event.target.value })" />
+      </label>
       <span class="short-total">
         <template v-if="!항목.적용">지난 날 · 계산에서 제외</template>
-        <template v-else-if="항목.반차"><strong>+{{ 시분변환(항목.반영분) }}</strong> 반영 (반차·반반차 시간은 이미 포함)</template>
-        <template v-else><strong>+{{ 시분변환(항목.반영분) }}</strong> 반영</template>
+        <template v-else>
+          <template v-if="항목.오전분 > 0">오전 {{ 시분변환(항목.오전분) }} + </template><template v-if="항목.오전분 > 0 || 항목.추가분 > 0">인정 {{ 시분변환(단축인정분) }}</template><template v-if="항목.추가분 > 0"> + 18시 이후 {{ 시분변환(항목.추가분) }}</template>
+          <strong> +{{ 시분변환(항목.반영분) }}</strong> 반영
+        </template>
       </span>
       <button
         type="button"
@@ -58,10 +58,10 @@ const 날짜선택지 = (항목) => [...new Set([...남은선택날짜.value, �
     <template #힌트>
       <template v-if="단축가능날짜.length === 0">이 달에 남은 근무일이 없어 단축근무를 추가할 수 없습니다.</template>
       <template v-else-if="단축여부">
-        인정 시간은 자동으로 더해지니 ‘현재까지 근무시간’에 <strong>미리 넣지 마세요</strong>.
-        반차 4:00·반반차 2:00은 <strong>이미 ‘현재까지 근무시간’에 포함</strong>된 것으로 보고 더하지 않아요. 위 연차 / 반차 개수에도 넣지 않습니다.
+        12시~18시 인정분 <strong>5:00을 자동으로</strong> 더하고, 출근하면 12시 전에 일한 시간도 더해요.
+        반차·반반차 시간은 <strong>‘현재까지 근무시간’에 이미 포함</strong>된 것으로 봅니다. 위 연차 / 반차 개수에는 넣지 마세요.
       </template>
-      <template v-else>단축근무일을 추가하면 인정 시간이 반영돼요 <span class="hint-extra">· 8시 9시간 · 9시 8시간 · 10시 7시간 · 반차·반반차 사용 시 5시간</span></template>
+      <template v-else>단축근무일을 추가하면 5시간이 자동으로 더해져요</template>
     </template>
   </ToggleSection>
 </template>
@@ -78,6 +78,13 @@ const 날짜선택지 = (항목) => [...new Set([...남은선택날짜.value, �
 }
 .short-row :deep(.checkbox-label) {
   font-size: 0.84rem;
+}
+.short-time {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.84rem;
+  color: var(--label);
 }
 .short-total {
   margin-left: auto;

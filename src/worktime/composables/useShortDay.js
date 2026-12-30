@@ -6,7 +6,7 @@ import { 단축근무계산 } from '../utils/shortDay'
 import { useToday } from './useToday'
 import { useMonth } from './useMonth'
 
-// 단축근무: 회사가 정한 날에 출근 시각별로 시간을 한 번에 인정해 준다.
+// 단축근무: 회사가 정한 날에 12~18시를 5시간으로 인정해 준다. 출근했으면 오전에 일한 시간도 더한다.
 // 재택·연차와 달리 아직 누적에 없는 시간이므로 앱이 반영분에 더하고, 내일 이후 날은 출근 남은일에서 하루를 뺀다.
 // 날짜로 들고 있어, 그날이 지나면 (누적 근무시간에 들어갔을 것이므로) 저절로 계산에서 빠진다.
 const 상태 = 모듈상태(import.meta.hot, () => {
@@ -14,7 +14,7 @@ const 상태 = 모듈상태(import.meta.hot, () => {
   const { 월키, 선택연도, 선택월, 유효입사일 } = useMonth()
 
   const 단축여부 = 월별상태(월키, false)
-  /** @type {import('vue').Ref<Array<{ 날짜: string, 출근시: number, 반차: boolean }>>} */
+  /** @type {import('vue').Ref<Array<{ 날짜: string, 미출근: boolean, 출근시각: string, 퇴근시각: string }>>} */
   const 단축목록 = 월별상태(월키, () => [])
 
   const 오늘키 = computed(() => 날짜키(오늘.value))
@@ -28,11 +28,16 @@ const 상태 = 모듈상태(import.meta.hot, () => {
   })
 
   const 단축항목 = computed(() =>
-    단축목록.value.map((항목) => ({
-      ...항목,
-      ...단축근무계산(항목),
-      적용: 단축가능날짜.value.includes(항목.날짜),
-    })),
+    단축목록.value.map((항목) => {
+      const 오늘 = 항목.날짜 === 오늘키.value
+      return {
+        ...항목,
+        // 퇴근 시각은 당일에만 입력받는다. 날짜를 옮긴 뒤 남은 값이 보이지 않게 더해지지 않도록 뺀다
+        ...단축근무계산({ ...항목, 퇴근시각: 오늘 ? 항목.퇴근시각 : undefined }),
+        오늘,
+        적용: 단축가능날짜.value.includes(항목.날짜),
+      }
+    }),
   )
   const 적용항목 = computed(() => (단축여부.value ? 단축항목.value.filter((항목) => 항목.적용) : []))
 
@@ -52,9 +57,7 @@ const 상태 = 모듈상태(import.meta.hot, () => {
   function 단축추가() {
     const 날짜 = 남은선택날짜.value[0]
     if (!날짜) return
-    // 출근 시각은 보통 같으므로 마지막에 고른 값을 이어 쓴다
-    const 출근시 = 단축목록.value.at(-1)?.출근시 ?? 9
-    단축목록.value = [...단축목록.value, { 날짜, 출근시, 반차: false }]
+    단축목록.value = [...단축목록.value, { 날짜, 미출근: false, 출근시각: '09:00', 퇴근시각: '18:00' }]
   }
   function 단축수정(순번, 변경) {
     단축목록.value = 단축목록.value.map((항목, i) => (i === 순번 ? { ...항목, ...변경 } : 항목))
