@@ -54,7 +54,7 @@ const 휴게선택지 = [
         <p class="wfh-active-title">오늘 단축근무 · <strong>{{ 시분변환(오늘단축.반영분) }}</strong> 반영</p>
         <p class="wfh-active-sub">
           위 단축근무 설정으로 계산하므로 오늘 시간을 따로 입력하지 않습니다.
-          <template v-if="오늘단축.반차">반차 4:00은 이미 ‘현재까지 근무시간’에 포함된 것으로 보고 더하지 않습니다.</template>
+          <template v-if="오늘단축.반차">반차·반반차 시간은 이미 ‘현재까지 근무시간’에 포함된 것으로 보고 더하지 않습니다.</template>
         </p>
       </div>
     </div>

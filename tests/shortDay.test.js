@@ -4,12 +4,10 @@ import { 단축근무계산 } from '../src/worktime/utils/shortDay'
 
 describe('단축근무계산', () => {
   it('반차가 없으면 출근 시각과 무관하게 하루 8시간', () => {
-    for (const 출근시 of [8, 9, 10]) expect(단축근무계산({ 출근시, 반차: false })).toMatchObject({ 총분: 480, 반영분: 480 })
+    for (const 출근시 of [8, 9, 10]) expect(단축근무계산({ 출근시, 반차: false })).toMatchObject({ 반영분: 480 })
   })
-  it('반차와 함께면 인정 + 4시간이고, 앱은 인정 시간만 더한다', () => {
-    expect(단축근무계산({ 출근시: 8, 반차: true })).toMatchObject({ 총분: 540, 반영분: 300 })
-    expect(단축근무계산({ 출근시: 9, 반차: true })).toMatchObject({ 총분: 480, 반영분: 240 })
-    expect(단축근무계산({ 출근시: 10, 반차: true })).toMatchObject({ 총분: 420, 반영분: 180 })
+  it('반차와 함께면 출근 시각과 무관하게 5시간을 더한다', () => {
+    for (const 출근시 of [8, 9, 10]) expect(단축근무계산({ 출근시, 반차: true })).toMatchObject({ 인정분: 300, 반영분: 300 })
   })
 })
 
@@ -41,20 +39,30 @@ describe('useShortDay → 결과', () => {
     추가({ 날짜: '2026-06-16', 출근시: 10 })
     expect([반영분.value, 출근남은일.value, 마일리지분.value]).toEqual([전[0] + 480, 전[1] - 1, 전[2]])
   })
-  it('반차를 함께 쓰면 누적에 넣은 4시간과 합쳐 8시 +1h, 9시 0, 10시 −1h', () => {
+  it('반차를 함께 쓰면 출근 시각과 무관하게 누적에 넣은 4시간과 합쳐 +1h', () => {
     const 전 = 결과.마일리지분.value
     입력.입력근무시간.value = '84:00' // 반차 4시간 포함
     추가({ 날짜: '2026-06-16', 출근시: 8, 반차: true })
-    expect(결과.마일리지분.value - 전).toBe(60)
-    단축.단축수정(0, { 출근시: 9 })
-    expect(결과.마일리지분.value - 전).toBe(0)
-    단축.단축수정(0, { 출근시: 10 })
+    for (const 출근시 of [8, 9, 10]) {
+      단축.단축수정(0, { 출근시 })
+      expect(결과.마일리지분.value - 전).toBe(60)
+    }
+  })
+  it('반반차 2시간이 누적에 들어 있던 날을 단축근무로 바꾸면 5 + 2 = 7시간이라 마일리지가 1시간 준다', async () => {
+    const { useLeave } = await import('../src/worktime/composables/useLeave.js')
+    const 연차 = useLeave()
+    입력.입력근무시간.value = '82:00' // 반반차 2시간 포함
+    연차.연차여부.value = true
+    연차.연차증감('반반차', 1)
+    const 전 = 결과.마일리지분.value
+    연차.연차여부.value = false // 단축근무일의 반반차는 연차 개수에 넣지 않는다
+    추가({ 날짜: '2026-06-16', 출근시: 10, 반차: true })
     expect(결과.마일리지분.value - 전).toBe(-60)
   })
   it('오늘이면 오늘 예상을 대신하고 출근일은 그대로, 날이 지나면 빠진다', () => {
     const 출근전 = 결과.출근남은일.value
     추가({ 날짜: '2026-06-15', 출근시: 9, 반차: true })
-    expect(결과.오늘반영분.value).toBe(240)
+    expect(결과.오늘반영분.value).toBe(300)
     expect(결과.출근남은일.value).toBe(출근전)
     오늘.value = new Date(2026, 5, 16, 10)
     expect(단축.오늘단축.value).toBeNull()
