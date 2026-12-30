@@ -3,11 +3,13 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
 import { 단축근무계산 } from '../src/worktime/utils/shortDay'
 
 describe('단축근무계산', () => {
-  it('반차가 없으면 출근 시각과 무관하게 하루 8시간', () => {
-    for (const 출근시 of [8, 9, 10]) expect(단축근무계산({ 출근시, 반차: false })).toMatchObject({ 반영분: 480 })
+  it('반차가 없으면 18시까지 근무한 것으로 인정한다 (휴게 1시간 제외)', () => {
+    expect(단축근무계산({ 출근시: 8, 반차: false }).반영분).toBe(540)
+    expect(단축근무계산({ 출근시: 9, 반차: false }).반영분).toBe(480)
+    expect(단축근무계산({ 출근시: 10, 반차: false }).반영분).toBe(420)
   })
   it('반차와 함께면 출근 시각과 무관하게 5시간을 더한다', () => {
-    for (const 출근시 of [8, 9, 10]) expect(단축근무계산({ 출근시, 반차: true })).toMatchObject({ 인정분: 300, 반영분: 300 })
+    for (const 출근시 of [8, 9, 10]) expect(단축근무계산({ 출근시, 반차: true })).toMatchObject({ 반영분: 300 })
   })
 })
 
@@ -33,11 +35,14 @@ describe('useShortDay → 결과', () => {
     단축.단축수정(단축.단축항목.value.length - 1, 항목)
   }
 
-  it('앞으로의 단축근무일은 8시간을 더하고 출근일을 하루 빼 마일리지는 그대로다', () => {
+  it('앞으로의 단축근무일은 인정 시간을 더하고 출근일을 하루 빼 8시 +1h, 9시 0, 10시 −1h', () => {
     const { 반영분, 출근남은일, 마일리지분 } = 결과
     const 전 = [반영분.value, 출근남은일.value, 마일리지분.value]
-    추가({ 날짜: '2026-06-16', 출근시: 10 })
-    expect([반영분.value, 출근남은일.value, 마일리지분.value]).toEqual([전[0] + 480, 전[1] - 1, 전[2]])
+    추가({ 날짜: '2026-06-16' })
+    for (const [출근시, 인정] of [[8, 540], [9, 480], [10, 420]]) {
+      단축.단축수정(0, { 출근시 })
+      expect([반영분.value, 출근남은일.value, 마일리지분.value]).toEqual([전[0] + 인정, 전[1] - 1, 전[2] + 인정 - 480])
+    }
   })
   it('반차를 함께 쓰면 출근 시각과 무관하게 누적에 넣은 4시간과 합쳐 +1h', () => {
     const 전 = 결과.마일리지분.value
