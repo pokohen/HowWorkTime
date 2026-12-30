@@ -3,16 +3,19 @@ import { 시분변환 } from '../../shared/utils/timeFormat'
 import { useMonth } from '../composables/useMonth'
 import { useWorkInput } from '../composables/useWorkInput'
 import { useLeave } from '../composables/useLeave'
+import { useShortDay } from '../composables/useShortDay'
 import { useWorkResult } from '../composables/useWorkResult'
 import CardSection from '../../shared/components/CardSection.vue'
 import TimeField from '../../shared/components/TimeField.vue'
 import RemoteWorkSettings from './RemoteWorkSettings.vue'
 import LeaveSettings from './LeaveSettings.vue'
+import ShortDaySettings from './ShortDaySettings.vue'
 import TodayWorkInput from './TodayWorkInput.vue'
 
 const { 지난달여부, 이번달여부, 오늘포함여부 } = useMonth()
 const { 고정연장시간, 입력근무시간, 누적갱신필요, 입력분 } = useWorkInput()
 const { 연차분 } = useLeave()
+const { 단축예정분 } = useShortDay()
 const { 반영분, 오늘반영분 } = useWorkResult()
 
 /** 날짜 변경 안내는 이번 달의 누적 시간을 고쳤을 때만 내린다 (다른 달을 고치는 것은 무관) */
@@ -27,7 +30,7 @@ function 누적수정됨() {
       <span class="reflected-label">총 반영 시간</span>
       <span class="reflected-value">{{ 시분변환(반영분) }}</span>
       <span class="reflected-formula">
-        누적 {{ 시분변환(입력분) }}<template v-if="연차분 > 0"> (연차 {{ 시분변환(연차분) }} 포함)</template><template v-if="오늘반영분 > 0"> + 오늘 {{ 시분변환(오늘반영분) }}</template>
+        누적 {{ 시분변환(입력분) }}<template v-if="연차분 > 0"> (연차 {{ 시분변환(연차분) }} 포함)</template><template v-if="오늘반영분 > 0"> + 오늘 {{ 시분변환(오늘반영분) }}</template><template v-if="단축예정분 > 0"> + 단축근무 {{ 시분변환(단축예정분) }}</template>
       </span>
     </div>
 
@@ -55,6 +58,7 @@ function 누적수정됨() {
 
       <RemoteWorkSettings v-if="!지난달여부" class="full-row" />
       <LeaveSettings v-if="!지난달여부" class="full-row" />
+      <ShortDaySettings v-if="!지난달여부" class="full-row" />
       <TodayWorkInput v-if="오늘포함여부" class="full-row" />
     </div>
   </CardSection>

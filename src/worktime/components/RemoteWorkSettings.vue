@@ -1,12 +1,10 @@
 <script setup>
-import { useMonth } from '../composables/useMonth'
 import { useRemoteWork } from '../composables/useRemoteWork'
 import ToggleSection from '../../shared/components/ToggleSection.vue'
 import { 재택요일명, 하루근무분 } from '../../shared/constants'
 import { 시분변환 } from '../../shared/utils/timeFormat'
 
-const { 남은재택가능일 } = useMonth()
-const { 재택근무여부, 재택선택일수, 재택일수 } = useRemoteWork()
+const { 남은재택가능일, 재택근무여부, 재택선택일수, 재택일수 } = useRemoteWork()
 </script>
 
 <template>

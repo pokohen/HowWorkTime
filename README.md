@@ -11,6 +11,7 @@
 - 소정근로일 = 주말·공휴일 제외 평일. 의무 = 8h × 근로일, 최대 = 의무 + 고정 연장근무
 - 현재까지 누적 근무시간 + 오늘 예상 근무시간(출퇴근 시각 / 직접 입력 / 금요일 재택)
 - 금요일 재택근무, 연차·반차·반반차를 반영한 남은 출근일과 일평균 목표
+- 단축근무일의 출근 시각별 인정 시간(8시 5h · 9시 4h · 10시 3h)과 그날 함께 쓴 반차 반영
 - 올해 남은 연차를 적어 두면 쉬는 날 플래너가 그 안에서 제안
 - 근무 마일리지 (남은 출근일을 8h씩 채웠을 때 의무 대비 초과/부족)
 - 다음 달 미리보기, 급여일 주간 표시, 다크 모드
@@ -72,6 +73,7 @@ src/
     utils/
       holidays.js           공휴일 조회
       workDays.js           소정근로일·남은근무일·급여일 계산
+      shortDay.js           단축근무 하루의 인정·반영 시간
       leaveBalance.js       남은 연차 일·시간 ↔ 분 변환, 저장 형식
     composables/            도메인별 상태 (모듈 단위 싱글턴)
       useToday.js           오늘(업무일, 새벽 6시 기준) 날짜, 급여주 여부
@@ -80,9 +82,10 @@ src/
       useTodayWork.js       오늘 예상 근무시간 (출퇴근/직접/재택)
       useRemoteWork.js      금요일 재택
       useLeave.js           연차·반차·반반차, 연도별 남은 연차(localStorage)
+      useShortDay.js        단축근무일 (날짜·출근 시각·반차)
       useWorkResult.js      반영분, 달성률, 남은 시간, 일평균, 마일리지
     components/
-      AppHeader, MonthSelector, MonthSummary, WorkSettings, RemoteWorkSettings, LeaveSettings,
+      AppHeader, MonthSelector, MonthSummary, WorkSettings, RemoteWorkSettings, LeaveSettings, ShortDaySettings,
       TodayWorkInput, ProgressStatus, WorkResult, HolidayList, HolidayItems, NextMonthPreview
   assistant/
     ai/
