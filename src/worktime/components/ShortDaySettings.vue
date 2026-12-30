@@ -41,8 +41,8 @@ const 날짜선택지 = (항목) => [...new Set([...남은선택날짜.value, �
       <CheckBox :model-value="항목.반차" :크기="16" @update:model-value="단축수정(i, { 반차: $event })">반차 사용</CheckBox>
       <span class="short-total">
         <template v-if="!항목.적용">지난 날 · 계산에서 제외</template>
-        <template v-else-if="항목.반차">인정 {{ 시분변환(항목.인정분) }} + 반차 4:00 = <strong>{{ 시분변환(항목.총분) }}</strong></template>
-        <template v-else>{{ 시분변환(항목.인정분) }} 근무 → <strong>{{ 시분변환(항목.총분) }}</strong></template>
+        <template v-else-if="항목.반차"><strong>+{{ 시분변환(항목.반영분) }}</strong> 반영 (반차 4:00은 이미 포함)</template>
+        <template v-else>{{ 시분변환(항목.인정분) }} 근무 → <strong>+{{ 시분변환(항목.반영분) }}</strong> 반영</template>
       </span>
       <button
         type="button"
@@ -57,7 +57,7 @@ const 날짜선택지 = (항목) => [...new Set([...남은선택날짜.value, �
       <template v-if="단축가능날짜.length === 0">이 달에 남은 근무일이 없어 단축근무를 추가할 수 없습니다.</template>
       <template v-else-if="단축여부">
         인정 시간은 자동으로 더해지니 ‘현재까지 근무시간’에 <strong>미리 넣지 마세요</strong>.
-        반차 4:00은 다른 연차처럼 <strong>‘현재까지 근무시간’에 포함</strong>해 입력하고, 위 연차 / 반차 개수에는 넣지 않습니다.
+        반차 4:00은 <strong>이미 ‘현재까지 근무시간’에 포함</strong>된 것으로 보고 더하지 않아요. 위 연차 / 반차 개수에도 넣지 않습니다.
       </template>
       <template v-else>단축근무일을 추가하면 인정 시간이 반영돼요 <span class="hint-extra">· 8시 5시간 · 9시 4시간 · 10시 3시간</span></template>
     </template>
