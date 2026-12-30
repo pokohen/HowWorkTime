@@ -5,6 +5,7 @@ import { 하루근무분 } from '../../shared/constants'
 import { useMonth } from '../composables/useMonth'
 import { useWorkInput } from '../composables/useWorkInput'
 import { useWorkResult } from '../composables/useWorkResult'
+import { useShortDay } from '../composables/useShortDay'
 import CardSection from '../../shared/components/CardSection.vue'
 import StatCard from '../../shared/components/StatCard.vue'
 
@@ -15,6 +16,7 @@ const {
   출근남은일, 출근조정있음, 출근조정내역, 차감내역, 남은의무분, 남은최대분, 의무일평균분, 최대일평균분,
   남은정규분, 마일리지분,
 } = useWorkResult()
+const { 단축예정일수 } = useShortDay()
 
 /** 남은 근무일을 어디서부터 세는지 */
 const 집계범위 = computed(() => {
@@ -83,7 +85,7 @@ const 부호시분 = (n) => (n >= 0 ? `+${시분변환(n)}` : 시분변환(n))
       <div v-if="출근남은일 > 0 && 반영분 > 0" class="avg-section">
         <h3 class="avg-title">일평균 목표 근무시간</h3>
         <p v-if="출근조정있음" class="avg-note">
-          {{ 출근조정내역 }}을 제외한 <strong>출근 {{ 출근남은일 }}일</strong> 기준입니다. 재택·연차의 하루 {{ 시분변환(하루근무분) }}은 ‘현재까지 근무시간’에 포함해 입력한 것으로 봅니다.
+          {{ 출근조정내역 }}을 제외한 <strong>출근 {{ 출근남은일 }}일</strong> 기준입니다. 재택·연차의 하루 {{ 시분변환(하루근무분) }}은 ‘현재까지 근무시간’에 포함해 입력한 것으로 봅니다.<template v-if="단축예정일수 > 0"> 단축근무 인정 시간은 자동으로 더했습니다.</template>
         </p>
         <div class="result-grid">
           <StatCard
@@ -117,7 +119,7 @@ const 부호시분 = (n) => (n >= 0 ? `+${시분변환(n)}` : 시분변환(n))
 
       <div v-if="남은근무일 === 0" class="notice">🎊 남은 근무일이 없습니다!</div>
       <div v-else-if="출근남은일 === 0 && 출근조정있음" class="notice">
-        🏠 남은 근무일 {{ 남은근무일 }}일이 모두 재택·연차입니다. 출근일이 없어 일평균 목표를 표시하지 않습니다.
+        🏠 남은 근무일 {{ 남은근무일 }}일이 모두 재택·연차·단축근무입니다. 출근일이 없어 일평균 목표를 표시하지 않습니다.
       </div>
     </template>
   </CardSection>

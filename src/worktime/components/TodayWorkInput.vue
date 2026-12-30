@@ -3,6 +3,7 @@ import { 시분변환 } from '../../shared/utils/timeFormat'
 import { 하루근무분, 하루최대분 } from '../../shared/constants'
 import { useToday } from '../composables/useToday'
 import { useTodayWork } from '../composables/useTodayWork'
+import { useShortDay } from '../composables/useShortDay'
 import TimeField from '../../shared/components/TimeField.vue'
 import ClockField from '../../shared/components/ClockField.vue'
 import CheckBox from '../../shared/components/CheckBox.vue'
@@ -13,6 +14,7 @@ const {
   자정넘김여부, 총체류분, 휴게분, 오늘예상분,
   오늘모드, 오늘모드설정,
 } = useTodayWork()
+const { 오늘단축 } = useShortDay()
 
 const 입력모드들 = [
   { 키: '재택', 이름: '🏠 재택', 재택가능일만: true },
@@ -32,8 +34,8 @@ const 휴게선택지 = [
 <template>
   <div role="group" aria-labelledby="오늘예상라벨">
     <div class="today-header">
-      <label id="오늘예상라벨" :for="오늘모드 === '직접' ? '오늘예상' : undefined">오늘 예상 근무시간</label>
-      <div class="mode-switch" role="group" aria-label="입력 방식">
+      <label id="오늘예상라벨" :for="!오늘단축 && 오늘모드 === '직접' ? '오늘예상' : undefined">오늘 예상 근무시간</label>
+      <div v-if="!오늘단축" class="mode-switch" role="group" aria-label="입력 방식">
         <template v-for="모드 in 입력모드들" :key="모드.키">
           <button
             v-if="!모드.재택가능일만 || 오늘재택가능여부"
@@ -46,7 +48,18 @@ const 휴게선택지 = [
       </div>
     </div>
 
-    <div v-if="오늘재택적용" class="wfh-active-card">
+    <div v-if="오늘단축" class="wfh-active-card">
+      <span class="wfh-active-icon">⏱️</span>
+      <div class="wfh-active-body">
+        <p class="wfh-active-title">오늘 단축근무 · <strong>{{ 시분변환(오늘단축.반영분) }}</strong> 반영</p>
+        <p class="wfh-active-sub">
+          위 단축근무 설정으로 계산하므로 오늘 시간을 따로 입력하지 않습니다.
+          <template v-if="오늘단축.반차">반차 4:00은 ‘현재까지 근무시간’에 포함해 입력해 주세요.</template>
+        </p>
+      </div>
+    </div>
+
+    <div v-else-if="오늘재택적용" class="wfh-active-card">
       <span class="wfh-active-icon">🏠</span>
       <div class="wfh-active-body">
         <p class="wfh-active-title">오늘 재택근무 · <strong>{{ 시분변환(하루근무분) }}</strong> 인정</p>

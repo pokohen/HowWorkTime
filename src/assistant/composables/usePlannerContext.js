@@ -5,6 +5,7 @@ import { useToday } from '../../worktime/composables/useToday'
 import { useMonth } from '../../worktime/composables/useMonth'
 import { useWorkResult } from '../../worktime/composables/useWorkResult'
 import { useLeave } from '../../worktime/composables/useLeave'
+import { useShortDay } from '../../worktime/composables/useShortDay'
 import { 연휴찾기 } from '../utils/longWeekends'
 
 /** 연휴를 찾는 최대 범위(달). 몇 해 뒤를 보고 있어도 프롬프트가 지나치게 길어지지 않게 */
@@ -19,6 +20,7 @@ export function usePlannerContext() {
   const { 선택월표시, 남은근무일, 선택연도, 선택월, 월차이, 이번달여부 } = useMonth()
   const { 출근남은일 } = useWorkResult()
   const { 연차일수환산, 남은연차조회 } = useLeave()
+  const { 예정항목 } = useShortDay()
 
   function 컨텍스트수집() {
     // 계획은 앞날에 대한 것이다. 지난 달을 보고 있으면 그 달이 아니라 오늘이 속한 달부터 본다
@@ -62,6 +64,7 @@ export function usePlannerContext() {
       남은근무일: 지난달보는중 ? null : 남은근무일.value,
       출근남은일: 지난달보는중 ? null : 출근남은일.value,
       연차일수: 지난달보는중 ? 0 : 연차일수환산.value,
+      단축근무목록: 예정항목.value.map(({ 날짜, 반차 }) => ({ 날짜, 반차 })), // 지난 달을 보면 비어 있다
       남은연차목록,
       재택안내: 재택안내.value,
       급여주여부: 급여주여부.value,
